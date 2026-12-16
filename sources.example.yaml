@@ -1,0 +1,4 @@
+# Copy to sources.yaml. Only add feeds the site publishes for this use.
+rss:
+  - name: example-board
+    url: https://example.com/jobs.rss
