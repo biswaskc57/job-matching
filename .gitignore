@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.db
+.env
+profile/profile.yaml
+profile/*.pdf
+sources.yaml
+node_modules/
+dist/

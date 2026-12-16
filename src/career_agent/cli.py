@@ -1,0 +1,40 @@
+"""Command line entry point: `career-agent run` does one discovery + scoring pass."""
+
+import argparse
+import logging
+
+import yaml
+
+from .agents.matching import MatchingAgent
+from .config import get_settings
+from .db import make_session_factory
+from .pipeline import ingest, score_new
+from .profile import load_profile
+from .sources.rss import RSSSource
+
+
+def load_sources(path: str) -> list:
+    with open(path, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f) or {}
+    return [RSSSource(s["name"], s["url"], s.get("company", "")) for s in cfg.get("rss", [])]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="career-agent")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    run = sub.add_parser("run", help="fetch new jobs and score them")
+    run.add_argument("--sources", default="sources.yaml")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+
+    settings = get_settings()
+    factory = make_session_factory(settings.database_url)
+    profile = load_profile(settings.profile_path)
+    with factory() as session:
+        new = ingest(session, load_sources(args.sources))
+        scored = score_new(session, MatchingAgent(settings), profile)
+    print(f"{len(new)} new jobs, {scored} scored")
+
+
+if __name__ == "__main__":
+    main()
