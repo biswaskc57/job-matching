@@ -41,3 +41,18 @@ def test_approve_records_feedback(client):
 
 def test_unknown_job_404(client):
     assert client.post("/jobs/99/reject", json={}).status_code == 404
+
+
+def test_draft_edit_marks_edited(client):
+    from career_agent.db import ApplicationDraft
+
+    # attach a draft directly through the overridden session
+    gen = main.app.dependency_overrides[main.get_session]()
+    s = next(gen)
+    s.add(ApplicationDraft(job_id=1, cv_markdown="cv", letter_markdown="letter", model="m"))
+    s.commit()
+    assert client.get("/jobs/1/draft").json()["edited"] is False
+    r = client.put("/jobs/1/draft", json={"letter_markdown": "my words"})
+    assert r.status_code == 200
+    assert r.json()["edited"] is True and r.json()["letter_markdown"] == "my words"
+    assert client.get("/jobs/2/draft").status_code == 404

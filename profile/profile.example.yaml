@@ -1,14 +1,37 @@
 # Copy to profile/profile.yaml (git-ignored) and fill in from your CV.
+# Everything a tailored CV says must come from here, so be complete: the agent
+# picks the most relevant parts for each job and leaves the rest out.
 name: Your Name
 headline: AI engineer and full-stack developer
 summary: >
   Software developer with a master's thesis on AI-assisted evaluation for
   business transformation. Interested in applied AI, consulting and research.
+contact:
+  email: you@example.com
+  phone: ""
+  location: Helsinki, Finland
+  links: [https://github.com/your-handle, https://linkedin.com/in/your-handle]
 skills: [Python, TypeScript, React, FastAPI, PostgreSQL, LLM applications, RAG]
 experience:
-  - "Full-stack developer, Example Oy, 2022-2025: built ..."
+  - id: acme
+    title: Full-stack Developer
+    organisation: Example Oy
+    period: 2022 - 2025
+    location: Helsinki
+    bullets:
+      - id: acme-1
+        text: Built a React and FastAPI tool used by 40 consultants to track client projects.
+      - id: acme-2
+        text: Added an LLM summary feature that cut weekly reporting time by about two hours.
+projects:
+  - id: thesis
+    name: Master's thesis
+    description: >
+      Framework where AI proposes assessments, deterministic rules compute the
+      result and a human makes the final call.
 education:
-  - "MSc, AI for business transformation, 2025"
+  - "MSc, AI for Business Transformation, 2025"
+languages: [English (fluent), Finnish (intermediate)]
 target_roles:
   - AI Engineer
   - AI Consultant
@@ -21,3 +44,9 @@ target_roles:
 locations_ranked: [Finland, Remote (Europe), Ireland, United Kingdom, Rest of Europe, Australia]
 salary_target: null
 hard_constraints: []
+motivation: >
+  In your own words: what got you into AI, what problem you want to work on, and why.
+voice_samples:
+  - >
+    Paste a few paragraphs you have written yourself, such as an email to a
+    colleague or a post. The agent matches your tone and sentence style.

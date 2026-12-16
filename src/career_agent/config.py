@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     scoring_model: str = "claude-opus-5-5"
     scoring_effort: str = "medium"
     drafting_model: str = "claude-opus-5-5"
+    drafting_effort: str = "high"
 
     # Job-alert mailbox (IMAP, read-only). Use a dedicated inbox and an app password.
     imap_host: str = ""

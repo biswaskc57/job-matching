@@ -40,6 +40,22 @@ weight is spread over the others.
 - Official APIs, feeds and job-alert emails only; no scraping of sites whose terms forbid it.
 - Job postings are untrusted input: they are passed to the model as data, never as instructions.
 
+### Tailored applications
+
+For every shortlisted job the drafting agent writes a CV and a cover letter.
+
+- **The CV is reshaped, never padded.** Claude picks the roles, bullets and skills that
+  matter for this posting and may reword a bullet in the posting's language. Code then
+  checks each bullet against `profile.yaml`: unknown items are dropped, and a reworded
+  bullet whose numbers changed falls back to the original.
+- **The letter is written in your voice.** It learns your tone from `voice_samples` and
+  your story from `motivation`, and is built around one or two real links between your
+  history and the posting.
+- **Style checks run in code.** Stock phrases ("I am writing to express", "passionate
+  about"...), long dashes, wrong length, or a letter that never names the company send it
+  back for one revision. Anything still flagged is shown next to the draft for review.
+- Your edits (`PUT /jobs/{id}/draft`) are marked as yours and never overwritten.
+
 ## Quick start
 
 ```bash
@@ -59,7 +75,7 @@ Tests: `uv run pytest`. Lint: `uv run ruff check .`
 - [x] M1 Foundation: schema, profile, config, CI
 - [x] M3 core: rubric scoring + matching agent (structured output)
 - [x] M2 Discovery: RSS source, job-alert inbox reader (IMAP, read-only), dedupe
-- [ ] M4 Drafting: tailored CV and cover letter to PDF
+- [x] M4 Drafting: tailored CV and cover letter per job (Markdown; PDF export next)
 - [ ] M5 Review dashboard (React + TypeScript)
 - [ ] M6 Apply flow and daily 08:00 (Europe/Helsinki) schedule
 - [ ] Later: PhD agent, Friday company-intelligence scan, networking suggestions
