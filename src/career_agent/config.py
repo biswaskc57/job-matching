@@ -19,6 +19,13 @@ class Settings(BaseSettings):
     scoring_effort: str = "medium"
     drafting_model: str = "claude-opus-5-5"
 
+    # Job-alert mailbox (IMAP, read-only). Use a dedicated inbox and an app password.
+    imap_host: str = ""
+    imap_user: str = ""
+    imap_password: str = ""
+    imap_folder: str = "INBOX"
+    imap_days: int = 2
+
     shortlist_threshold: float = 75.0
     alert_threshold: float = 85.0
 
