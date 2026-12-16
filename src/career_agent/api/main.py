@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload, sessionmaker
 
 from ..config import get_settings
-from ..db import Assessment, Feedback, Job, JobStatus, make_session_factory
+from ..db import ApplicationDraft, Assessment, Feedback, Job, JobStatus, make_session_factory
 
 app = FastAPI(title="Career Agent", version="0.1.0")
 _factory: sessionmaker | None = None
@@ -122,3 +122,56 @@ def approve(job_id: int, session: SessionDep, body: ReviewIn | None = None):
 @app.post("/jobs/{job_id}/reject", response_model=JobOut)
 def reject(job_id: int, session: SessionDep, body: ReviewIn | None = None):
     return _review(job_id, JobStatus.REJECTED, body, session)
+
+
+class DraftOut(BaseModel):
+    job_id: int
+    cv_markdown: str
+    letter_markdown: str
+    style_issues: list[str]
+    dropped: list[str]
+    edited: bool
+    model: str
+    updated_at: datetime
+
+
+class DraftEdit(BaseModel):
+    cv_markdown: str | None = None
+    letter_markdown: str | None = None
+
+
+def _draft_out(d: ApplicationDraft) -> DraftOut:
+    return DraftOut(
+        job_id=d.job_id,
+        cv_markdown=d.cv_markdown,
+        letter_markdown=d.letter_markdown,
+        style_issues=d.style_issues,
+        dropped=d.dropped,
+        edited=d.edited,
+        model=d.model,
+        updated_at=d.updated_at,
+    )
+
+
+@app.get("/jobs/{job_id}/draft", response_model=DraftOut)
+def get_draft(job_id: int, session: SessionDep):
+    job = session.get(Job, job_id)
+    if not job or not job.application:
+        raise HTTPException(404, "no draft for this job")
+    return _draft_out(job.application)
+
+
+@app.put("/jobs/{job_id}/draft", response_model=DraftOut)
+def edit_draft(job_id: int, body: DraftEdit, session: SessionDep):
+    """Save your own edits. Edited drafts are never overwritten by the agent."""
+    job = session.get(Job, job_id)
+    if not job or not job.application:
+        raise HTTPException(404, "no draft for this job")
+    d = job.application
+    if body.cv_markdown is not None:
+        d.cv_markdown = body.cv_markdown
+    if body.letter_markdown is not None:
+        d.letter_markdown = body.letter_markdown
+    d.edited = True
+    session.commit()
+    return _draft_out(d)

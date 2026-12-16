@@ -45,6 +45,9 @@ class Job(Base):
     feedback: Mapped[list["Feedback"]] = relationship(
         back_populates="job", cascade="all, delete-orphan"
     )
+    application: Mapped["ApplicationDraft | None"] = relationship(
+        back_populates="job", cascade="all, delete-orphan", uselist=False
+    )
 
 
 class Assessment(Base):
@@ -78,6 +81,25 @@ class Feedback(Base):
     created_at: Mapped[datetime] = mapped_column(default=_now)
 
     job: Mapped[Job] = relationship(back_populates="feedback")
+
+
+class ApplicationDraft(Base):
+    """Tailored CV and cover letter for one job. Edited by you before approval."""
+
+    __tablename__ = "application_drafts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), unique=True)
+    cv_markdown: Mapped[str] = mapped_column(Text)
+    letter_markdown: Mapped[str] = mapped_column(Text)
+    style_issues: Mapped[list] = mapped_column(JSON, default=list)
+    dropped: Mapped[list] = mapped_column(JSON, default=list)
+    edited: Mapped[bool] = mapped_column(default=False)
+    model: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+    updated_at: Mapped[datetime] = mapped_column(default=_now, onupdate=_now)
+
+    job: Mapped[Job] = relationship(back_populates="application")
 
 
 def make_session_factory(database_url: str) -> sessionmaker:

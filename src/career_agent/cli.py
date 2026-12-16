@@ -5,10 +5,11 @@ import logging
 
 import yaml
 
+from .agents.drafting import DraftingAgent
 from .agents.matching import MatchingAgent
 from .config import get_settings
 from .db import make_session_factory
-from .pipeline import ingest, score_new
+from .pipeline import draft_shortlisted, ingest, score_new
 from .profile import load_profile
 from .sources.rss import RSSSource
 
@@ -33,7 +34,9 @@ def main() -> None:
     with factory() as session:
         new = ingest(session, load_sources(args.sources))
         scored = score_new(session, MatchingAgent(settings), profile)
-    print(f"{len(new)} new jobs, {scored} scored")
+        drafter = DraftingAgent(settings.drafting_model, settings.drafting_effort)
+        drafted = draft_shortlisted(session, drafter, profile)
+    print(f"{len(new)} new jobs, {scored} scored, {drafted} applications drafted")
 
 
 if __name__ == "__main__":

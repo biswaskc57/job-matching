@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     scoring_model: str = "claude-opus-5-5"
     scoring_effort: str = "medium"
     drafting_model: str = "claude-opus-5-5"
+    drafting_effort: str = "high"
 
     shortlist_threshold: float = 75.0
     alert_threshold: float = 85.0
