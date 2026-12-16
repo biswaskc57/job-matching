@@ -74,7 +74,7 @@ Tests: `uv run pytest`. Lint: `uv run ruff check .`
 
 - [x] M1 Foundation: schema, profile, config, CI
 - [x] M3 core: rubric scoring + matching agent (structured output)
-- [~] M2 Discovery: RSS source and dedupe done; job-alert inbox reader next
+- [x] M2 Discovery: RSS source, job-alert inbox reader (IMAP, read-only), dedupe
 - [x] M4 Drafting: tailored CV and cover letter per job (Markdown; PDF export next)
 - [ ] M5 Review dashboard (React + TypeScript)
 - [ ] M6 Apply flow and daily 08:00 (Europe/Helsinki) schedule
